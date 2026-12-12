@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070D18">
+<title>Cubia</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#070D18;color:#EAF2FF;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#38E1C0,#2E7CF6);position:relative;box-shadow:0 6px 18px rgba(46,124,246,.35)}
+.logo:after{content:"";position:absolute;inset:32%;background:#070D18;border-radius:2px}
+h1{font-size:19px;margin:0;letter-spacing:.4px}
+.sub{font-size:12px;color:#7E8CA3;margin-left:auto;text-align:right;max-width:50%}
+main{flex:1;overflow-y:auto;padding:6px 16px 112px;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.view{display:none;animation:in .22s ease}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:#0E1727;border:1px solid #1A2740;border-radius:18px;padding:16px;margin-bottom:12px}
+.card.hl{border-color:#25507A;background:linear-gradient(160deg,#101E33,#0C1524)}
+h2{font-size:12px;margin:0 0 10px;color:#9FB2CC;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;color:#04202A;background:linear-gradient(135deg,#38E1C0,#49C7FF);cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.975)}
+.btn.ghost{background:#13203A;color:#D7E5FA;border:1px solid #22334F}
+.btn.small{padding:11px;font-size:14px;border-radius:12px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.pill{display:inline-block;font-size:11px;padding:4px 9px;border-radius:999px;background:#122744;color:#6FD8FF;margin:0 6px 8px 0}
+.title{font-size:21px;font-weight:800;margin:0 0 8px;line-height:1.22}
+.pitch{white-space:pre-wrap;color:#C7D6EA;font-size:15px}
+.tiny{font-size:12px;color:#7E8CA3}
+.story{background:#0E1727;border:1px solid #1A2740;border-radius:16px;padding:14px;margin-bottom:10px;transition:border-color .15s}
+.story .t{font-weight:700;font-size:16px;margin-bottom:4px}
+.story .d{font-size:12.5px;color:#8296B0;display:flex;gap:8px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:#38E1C0}
+.dot.todo{background:#F4B740}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0E1727;border:1px solid #1A2740;border-radius:16px;padding:14px}
+.stat b{display:block;font-size:26px;letter-spacing:-.5px}
+.stat span{font-size:12px;color:#7E8CA3}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.day{aspect-ratio:1;border-radius:9px;background:#101D31;border:1px solid #1B2A44;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6D7F98}
+.day.full{background:linear-gradient(160deg,#1C7F6E,#1E5F94);color:#DFFAF4;border-color:#2AA48B}
+.day.half{background:#173A56;color:#BFE9FF;border-color:#26587C}
+.day.today{outline:2px solid #49C7FF;outline-offset:1px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:0 auto;display:flex;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(7,13,24,.94);backdrop-filter:blur(14px);border-top:1px solid #142034}
+nav button{flex:1;background:none;border:0;color:#6C7E97;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-weight:600;position:relative;font-family:inherit}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:#4FD8FF}
+nav button.on:before{content:"";position:absolute;top:-8px;width:26px;height:3px;border-radius:2px;background:linear-gradient(90deg,#38E1C0,#49C7FF)}
+input,textarea{width:100%;background:#0A1424;border:1px solid #1E2E49;color:#EAF2FF;border-radius:12px;padding:12px;font-size:15px;font-family:inherit}
+textarea{min-height:160px;resize:vertical;line-height:1.5}
+label{display:block;font-size:12px;color:#8296B0;margin:12px 0 6px}
+.sheet{position:fixed;inset:0;background:rgba(4,8,15,.72);display:none;align-items:flex-end;z-index:20}
+.sheet.on{display:flex}
+.sheet .inner{background:#0C1626;width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto;border-top:1px solid #213450}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:#16304C;color:#DFF4FF;padding:11px 16px;border-radius:12px;font-size:13.5px;opacity:0;transition:.25s;z-index:40;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="logo"></div>
+  <h1>Cubia</h1>
+  <div class="sub" id="acct">studio d histoires</div>
+</header>
+
+<main>
+  <section class="view on" id="v-idea">
+    <div class="card hl">
+      <h2>Generateur</h2>
+      <button class="btn" id="gen">Generer une histoire</button>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost small" id="gen3">3 idees</button>
+        <button class="btn ghost small" id="saveIdea">Enregistrer</button>
+      </div>
+    </div>
+    <div id="out"></div>
+  </section>
+
+  <section class="view" id="v-lib">
+    <div class="card">
+      <input id="q" placeholder="Rechercher une histoire...">
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost small" data-f="all">Toutes</button>
+        <button class="btn ghost small" data-f="todo">A filmer</button>
+        <button class="btn ghost small" data-f="done">Publiees</button>
+      </div>
+    </div>
+    <div id="lib"></div>
+  </section>
+
+  <section class="view" id="v-plan">
+    <div class="grid">
+      <div class="stat"><b id="streak">0</b><span>jours de suite</span></div>
+      <div class="stat"><b id="week">0</b><span>videos cette semaine</span></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Aujourd hui</h2>
+      <div class="row">
+        <button class="btn ghost small" id="am">Matin</button>
+        <button class="btn ghost small" id="pm">Soir</button>
+      </div>
+      <div class="tiny" style="margin-top:10px" id="todayInfo"></div>
+    </div>
+    <div class="card">
+      <h2>14 derniers jours</h2>
+      <div class="days" id="days"></div>
+      <div class="tiny" style="margin-top:10px">Deux publications par jour = case pleine.</div>
+    </div>
+  </section>
+
+  <section class="view" id="v-set">
+    <div class="card">
+      <h2>Compte</h2>
+      <label>Nom du compte TikTok</label>
+      <input id="acctIn" placeholder="@moncompte">
+      <button class="btn small" style="margin-top:12px" id="saveAcct">Enregistrer</button>
+    </div>
+    <div class="card">
+      <h2>Sauvegarde</h2>
+      <div class="row">
+        <button class="btn ghost small" id="exp">Exporter</button>
+        <button class="btn ghost small" id="imp">Importer</button>
+      </div>
+      <label style="margin-top:16px">Remise a zero</label>
+      <button class="btn ghost small" id="reset">Tout effacer</button>
+    </div>
+    <div class="card">
+      <h2>A propos</h2>
+      <div class="tiny">Cubia v1.0 : generateur d histoires cubes, bibliotheque et planning, entierement hors ligne. Tes donnees restent dans le telephone.</div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-v="idea"><svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="3.6"/></svg>Idees</button>
+  <button data-v="lib"><svg viewBox="0 0 24 24"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h7M8 13h5"/></svg>Histoires</button>
+  <button data-v="plan"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Planning</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.5-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.5l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>Reglages</button>
+</nav>
+</div>
+
+<div class="sheet" id="sheet"><div class="inner" id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY='cubia.v1';
+var D=JSON.parse(localStorage.getItem(KEY)||'null')||{stories:[],days:{},acct:''};
+function save(){localStorage.setItem(KEY,JSON.stringify(D))}
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function today(){return new Date().toISOString().slice(0,10)}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},1900)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+var PERS=['Nino','Maia','Kessy','Ruben','Lila','Sacha','Tao','Zoe','Malo','Ines'];
+var LIEUX=['la ville de Cubia','la tour de l horloge','l ecole des briques','la decharge de cubes','la foret de verre','le metro oublie','le marche aux ombres','la plage de pixels','le stade de blocs','les toits de Cubia'];
+var OBJETS=['une ombre volee','une cle en pixel','un casque dore','une brique qui parle','un miroir casse','une bille de lumiere','un badge magnetique','une boite qui retrecit','un cube qui grandit la nuit','un telephone sans ecran'];
+var DEFAUTS=['Personne ne prononce son prenom','Tout le monde l appelle par un surnom','Il ne peut pas sortir le jour','Elle oublie tout chaque matin','Il ne peut pas mentir','Elle voit les ombres des autres'];
+var TWISTS=['le maire cachait la verite depuis le debut','l objet n etait pas perdu, il attendait quelqu un','la regle de la ville a ete inventee par un enfant','le heros etait la cause sans le savoir','celui qui aidait etait celui qui prenait','la porte ne s ouvrait que de l interieur'];
+var LECONS=['on n a pas besoin d etre comme les autres pour etre a sa place','ce qu on cache finit toujours par revenir','le plus petit peut changer toute la ville','avoir peur n empeche pas d avancer'];
+
+function genStory(){
+  var p=pick(PERS), l=pick(LIEUX), o=pick(OBJETS), d=pick(DEFAUTS), tw=pick(TWISTS), le=pick(LECONS);
+  var titres=['Le jour ou '+p+' a trouve '+o, p+' et '+o, 'Personne a '+l+' n a vu '+p+' venir', 'La nuit ou '+l+' a change', p+' n aurait jamais du entrer'];
+  var text='PARTIE 1\nA '+l+', tout le monde connait '+p+'. '+d+'.\nUn matin, '+p+' decouvre '+o+', et comprend que rien ne sera plus comme avant.\n\nPARTIE 2\nTout le monde veut '+o+'. On se moque, on menace, on rit.\n'+p+' n a qu une nuit pour comprendre comment ca marche, et une seule personne a convaincre.\n\nPARTIE 3\nAu dernier moment, '+p+' decouvre que '+tw+'.\n'+p+' choisit alors de tout reveler, et '+l+' ne sera plus jamais la meme.\n\nFIN : '+le+'.';
+  var hooks=['Personne ne savait ce que '+p+' cachait.','A '+l+', une regle interdit '+o+'.', p+' a 24 heures avant que tout disparaisse.'];
+  return {id:String(Date.now())+Math.random().toString(36).slice(2,6), title:pick(titres), text:text, hook:pick(hooks), tags:'#cubia #roblox #storytime #histoire #pourtoi'};
+}
+function renderStory(s){
+  return '<div class="card hl">'+
+    '<div><span class="pill">Accroche</span><span class="pill">3 parties</span></div>'+
+    '<div class="title">'+esc(s.title)+'</div>'+
+    '<div class="pitch">'+esc(s.text)+'</div>'+
+    '<div class="tiny" style="margin-top:12px">'+esc(s.hook||'')+'</div>'+
+    '<div class="tiny">'+esc(s.tags||'')+'</div>'+
+    '<div class="row" style="margin-top:12px">'+
+      '<button class="btn ghost small" data-copy="'+s.id+'">Copier</button>'+
+      '<button class="btn ghost small" data-keep="'+s.id+'">Enregistrer</button>'+
+    '</div></div>';
+}
+var current=null, pool={};
+function show(s){current=s;pool[s.id]=s;$('#out').innerHTML=renderStory(s);bindOut()}
+function bindOut(){
+  $$('[data-copy]').forEach(function(b){b.onclick=function(){
+    var s=pool[b.dataset.copy]||current; if(!s)return;
+    var txt=s.title+'\n\n'+s.text+'\n\n'+s.hook+'\n'+s.tags;
+    if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast('Script copie')},function(){toast('Copie impossible')})}
+    else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Script copie')}catch(e){toast('Copie impossible')}document.body.removeChild(ta)}
+  }});
+  $$('[data-keep]').forEach(function(b){b.onclick=function(){
+    var s=pool[b.dataset.keep]||current; if(!s)return;
+    if(D.stories.some(function(x){return x.title===s.title})){toast('Deja enregistree');return}
+    D.stories.unshift({id:s.id,title:s.title,text:s.text,hook:s.hook,tags:s.tags,status:'todo',created:today()});
+    save();renderLib();toast('Ajoutee a mes histoires');
+  }});
+}
+$('#gen').onclick=function(){show(genStory())};
+$('#gen3').onclick=function(){
+  var list=[genStory(),genStory(),genStory()];
+  list.forEach(function(s){pool[s.id]=s});
+  $('#out').innerHTML=list.map(renderStory).join('');current=list[0];bindOut();
+};
+$('#saveIdea').onclick=function(){
+  if(!current){show(genStory())}
+  if(D.stories.some(function(x){return x.title===current.title})){toast('Deja enregistree');return}
+  D.stories.unshift({id:current.id,title:current.title,text:current.text,hook:current.hook,tags:current.tags,status:'todo',created:today()});
+  save();renderLib();toast('Ajoutee a mes histoires');
+};
+
+var filter='all';
+function renderLib(){
+  var q=($('#q').value||'').toLowerCase();
+  var list=D.stories.filter(function(s){return (filter==='all'||s.status===filter)&&(!q||(s.title+' '+s.text).toLowerCase().indexOf(q)>=0)});
+  if(!list.length){$('#lib').innerHTML='<div class="card"><div class="tiny">Aucune histoire ici. Genere une idee puis enregistre-la.</div></div>';return}
+  $('#lib').innerHTML=list.map(function(s){
+    var done=s.status==='done';
+    return '<div class="story" data-open="'+s.id+'"><div class="t">'+esc(s.title)+'</div>'+
+      '<div class="d"><span class="dot '+(done?'':'todo')+'"></span>'+(done?'Publiee':'A filmer')+' | '+(s.created||'')+'</div></div>';
+  }).join('');
+  $$('[data-open]').forEach(function(el){el.onclick=function(){openStory(el.dataset.open)}});
+}
+function openStory(id){
+  var s=null;D.stories.forEach(function(x){if(String(x.id)===String(id))s=x}); if(!s)return;
+  $('#sheetBody').innerHTML=
+    '<div class="title">'+esc(s.title)+'</div>'+
+    '<div class="tiny" style="margin-bottom:10px">'+(s.status==='done'?'Publiee':'A filmer')+'</div>'+
+    '<label>Titre</label><input id="eT" value="'+esc(s.title)+'">'+
+    '<label>Script</label><textarea id="eS">'+esc(s.text)+'</textarea>'+
+    '<label>Accroche</label><input id="eH" value="'+esc(s.hook||'')+'">'+
+    '<div class="row" style="margin-top:14px"><button class="btn small" id="eSave">Enregistrer</button>'+
+    '<button class="btn ghost small" id="eToggle">'+(s.status==='done'?'A filmer':'Publiee')+'</button></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn ghost small" id="eDup">Dupliquer</button>'+
+    '<button class="btn ghost small" id="eDel" style="color:#FF9B9B">Supprimer</button></div>';
+  $('#sheet').classList.add('on');
+  $('#eSave').onclick=function(){s.title=$('#eT').value.trim()||s.title;s.text=$('#eS').value;s.hook=$('#eH').value;save();renderLib();$('#sheet').classList.remove('on');toast('Modifications enregistrees')};
+  $('#eToggle').onclick=function(){s.status=(s.status==='done')?'todo':'done';save();renderLib();$('#sheet').classList.remove('on');toast(s.status==='done'?'Marquee publiee':'Marquee a filmer')};
+  $('#eDup').onclick=function(){D.stories.unshift({id:String(Date.now()),title:s.title+' (copie)',text:s.text,hook:s.hook,tags:s.tags,status:'todo',created:today()});save();renderLib();$('#sheet').classList.remove('on');toast('Histoire dupliquee')};
+  $('#eDel').onclick=function(){if(confirm('Supprimer cette histoire ?')){D.stories=D.stories.filter(function(x){return String(x.id)!==String(id)});save();renderLib();$('#sheet').classList.remove('on');toast('Supprimee')}};
+}
+$('#q').oninput=renderLib;
+$$('[data-f]').forEach(function(b){b.onclick=function(){filter=b.dataset.f;$$('[data-f]').forEach(function(x){x.style.borderColor=''});b.style.borderColor='#38E1C0';renderLib()}});
+
+function dayKey(d){return d.toISOString().slice(0,10)}
+function renderPlan(){
+  var t=today(), d=D.days[t]||{am:false,pm:false};
+  $('#am').style.borderColor=d.am?'#38E1C0':''; $('#am').style.color=d.am?'#8CF3DC':'';
+  $('#pm').style.borderColor=d.pm?'#38E1C0':''; $('#pm').style.color=d.pm?'#8CF3DC':'';
+  $('#am').textContent=d.am?'Matin OK':'Matin'; $('#pm').textContent=d.pm?'Soir OK':'Soir';
+  var n=(d.am?1:0)+(d.pm?1:0);
+  $('#todayInfo').textContent=n===2?'Journee complete, la serie continue.':(n===1?'1 publication sur 2 aujourd hui.':'Aucune publication aujourd hui.');
+  var streak=0, now=new Date();
+  for(var i=0;i<400;i++){var dd=new Date(now);dd.setDate(dd.getDate()-i);var v=D.days[dayKey(dd)];
+    if(!v){if(i===0)continue; else break}
+    if(v.am||v.pm)streak++; else break}
+  $('#streak').textContent=streak;
+  var wk=0;for(var j=0;j<7;j++){var d2=new Date(now);d2.setDate(d2.getDate()-j);var v2=D.days[dayKey(d2)];if(v2)wk+=(v2.am?1:0)+(v2.pm?1:0)}
+  $('#week').textContent=wk;
+  var days=[];for(var k=13;k>=0;k--){var d3=new Date(now);d3.setDate(d3.getDate()-k);days.push(d3)}
+  $('#days').innerHTML=days.map(function(dd){var key=dayKey(dd),v=D.days[key]||{},m=(v.am?1:0)+(v.pm?1:0);
+    var cls=m>=2?'full':(m===1?'half':'');var td=(key===today())?'today':'';
+    return '<div class="day '+cls+' '+td+'">'+dd.getDate()+'</div>'}).join('');
+}
+function toggle(slot){
+  var k=today(), d=D.days[k]||{am:false,pm:false};d[slot]=!d[slot];D.days[k]=d;save();renderPlan();
+  toast(d[slot]?'Publication notee':'Retiree');
+}
+$('#am').onclick=function(){toggle('am')};
+$('#pm').onclick=function(){toggle('pm')};
+
+$('#acctIn').value=D.acct||''; $('#acct').textContent=D.acct||'studio d histoires';
+$('#saveAcct').onclick=function(){D.acct=$('#acctIn').value.trim();save();$('#acct').textContent=D.acct||'studio d histoires';toast('Compte enregistre')};
+$('#exp').onclick=function(){
+  var txt=JSON.stringify(D,null,1);
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast('Sauvegarde copiee dans le presse-papier')},function(){toast('Copie impossible')})}
+  else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Sauvegarde copiee')}catch(e){toast('Copie impossible')}document.body.removeChild(ta)}
+};
+$('#imp').onclick=function(){
+  var i=document.createElement('input');i.type='file';i.accept='application/json';
+  i.onchange=function(){var f=i.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){try{var j=JSON.parse(r.result);if(!j.stories)throw 0;
+      D.stories=j.stories||[];D.days=j.days||{};D.acct=j.acct||'';save();renderLib();renderPlan();$('#acctIn').value=D.acct||'';toast('Sauvegarde importee')}catch(e){toast('Fichier invalide')}};
+    r.readAsText(f)};i.click();
+};
+$('#reset').onclick=function(){if(confirm('Effacer toutes les histoires et le planning ?')){localStorage.removeItem(KEY);location.reload()}};
+
+$$('nav button').forEach(function(b){b.onclick=function(){
+  $$('nav button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+  $$('.view').forEach(function(v){v.classList.remove('on')});$('#v-'+b.dataset.v).classList.add('on');
+  if(b.dataset.v==='lib')renderLib(); if(b.dataset.v==='plan')renderPlan();
+  document.querySelector('main').scrollTop=0;
+}});
+$('#sheet').onclick=function(e){if(e.target.id==='sheet')$('#sheet').classList.remove('on')};
+
+show(genStory());renderLib();renderPlan();
+</script>
+</body>
+</html>
